@@ -22,3 +22,21 @@ export async function POST(request: Request) {
     RETURNING *`;
   return Response.json(rows[0], { status: 201 });
 }
+
+// Change a report's status (staff only)
+export async function PATCH(request: Request) {
+  const { id, status, passcode } = await request.json();
+
+  if (!process.env.ADMIN_PASSCODE || passcode !== process.env.ADMIN_PASSCODE) {
+    return Response.json({ error: "Wrong passcode" }, { status: 401 });
+  }
+  if (!["new", "in progress", "fixed"].includes(status)) {
+    return Response.json({ error: "Unknown status" }, { status: 400 });
+  }
+
+  const rows = await sql`
+    UPDATE reports SET status = ${status}
+    WHERE id = ${id}
+    RETURNING *`;
+  return Response.json(rows[0]);
+}
