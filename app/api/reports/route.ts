@@ -40,3 +40,13 @@ export async function PATCH(request: Request) {
     RETURNING *`;
   return Response.json(rows[0]);
 }
+
+// "Me too": add one to a report's count
+export async function PUT(request: Request) {
+  const { id } = await request.json();
+  const rows = await sql`
+    UPDATE reports SET affected = affected + 1
+    WHERE id = ${id}
+    RETURNING *`;
+  return Response.json(rows[0]);
+}

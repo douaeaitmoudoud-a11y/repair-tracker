@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Report = { id: number; location: string; problem: string; status: string };
+type Report = { id: number; location: string; problem: string; status: string; affected: number };
 
 export default function Home() {
   const [reports, setReports] = useState<Report[]>([]);
   const [location, setLocation] = useState("");
   const [problem, setProblem] = useState("");
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     fetch("/api/reports")
@@ -51,7 +52,19 @@ export default function Home() {
     setError("");
   }
 
+  async function meToo(id: number) {
+    const res = await fetch("/api/reports", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (!res.ok) return setError("Could not add you. Please try again.");
+    const updated = await res.json();
+    setReports((old) => old.map((r) => (r.id === id ? updated : r)));
+    setError("");
+  }
   const box = "w-full rounded border border-gray-400 p-3";
+  const shown = reports.filter((r) => filter === "all" || r.status === filter);
 
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
@@ -72,10 +85,24 @@ export default function Home() {
       {reports.length === 0 && <p>No reports yet.</p>}
 
       <ul className="space-y-3">
-        {reports.map((r) => (
+            <label className="block">
+        Show:{" "}
+        <select className="rounded border border-gray-400 p-1" value={filter}
+          onChange={(e) => setFilter(e.target.value)}>
+          <option value="all">All</option>
+          <option value="new">New</option>
+          <option value="in progress">In progress</option>
+          <option value="fixed">Fixed</option>
+        </select>
+      </label>
+        {shown.map((r) => (
           <li key={r.id} className="space-y-2 rounded border border-gray-400 p-3">
             <strong>{r.location}</strong>
             <p>{r.problem}</p>
+                        <button type="button" className="rounded border border-emerald-700 px-3 py-1"
+              onClick={() => meToo(r.id)}>
+              Me too ({r.affected})
+            </button>
             <label className="block">
               Status:{" "}
               <select className="rounded border border-gray-400 p-1" value={r.status}
