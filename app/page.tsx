@@ -16,6 +16,16 @@ export default function Home() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [sending, setSending] = useState(false);
+    const [room, setRoom] = useState("");
+
+  // Read the room name from the link, e.g. ?room=Library
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("room");
+    if (value) {
+      setRoom(value);
+      setLocation(value);
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/reports")
@@ -53,7 +63,7 @@ export default function Home() {
     setSending(false);
     if (!saved) return;
     setReports((old) => [saved, ...old]);
-    setLocation("");
+    setLocation(room);
     setProblem("");
   }
 
@@ -69,7 +79,11 @@ export default function Home() {
     if (updated) replace(updated);
   }
 
-  const shown = reports.filter((r) => filter === "all" || r.status === filter);
+    const shown = reports.filter(
+    (r) =>
+      (filter === "all" || r.status === filter) &&
+      (!room || r.location.toLowerCase() === room.toLowerCase())
+  );
   const box = "w-full rounded-lg border border-gray-300 bg-white p-3";
 
   return (
@@ -79,7 +93,12 @@ export default function Home() {
           <h1 className="text-3xl font-bold text-emerald-800">Campus repair tracker</h1>
           <p className="text-sm text-gray-600">Student prototype, not an official AUI service.</p>
         </header>
-
+        {room && (
+          <p>
+            Showing reports for <strong>{room}</strong>.{" "}
+            <a href="/" className="underline">See all rooms</a>
+          </p>
+        )}
         <form onSubmit={addReport} className="space-y-3 rounded-xl bg-white p-4 shadow">
           <input className={box} aria-label="Location" placeholder="Where is it?"
             value={location} onChange={(e) => setLocation(e.target.value)} />
