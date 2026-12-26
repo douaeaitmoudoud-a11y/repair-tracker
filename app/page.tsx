@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Report = { id: number; location: string; problem: string; status: string; affected: number };
+type Report = { id: number; location: string; problem: string; status: string; affected: number; category: string };
 
 const colors: Record<string, string> = {
   "new": "bg-red-100 text-red-900",
@@ -16,6 +16,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [sending, setSending] = useState(false);
+    const [inbox, setInbox] = useState("all");
     const [room, setRoom] = useState("");
 
   // Read the room name from the link, e.g. ?room=Library
@@ -82,6 +83,7 @@ export default function Home() {
     const shown = reports.filter(
     (r) =>
       (filter === "all" || r.status === filter) &&
+          (inbox === "all" || r.category === inbox) &&
       (!room || r.location.toLowerCase() === room.toLowerCase())
   );
   const box = "w-full rounded-lg border border-gray-300 bg-white p-3";
@@ -121,7 +123,16 @@ export default function Home() {
             </button>
           ))}
         </div>
-
+        <label className="block">
+          Department inbox:{" "}
+          <select className="rounded border bg-white p-1" value={inbox}
+            onChange={(e) => setInbox(e.target.value)}>
+            <option value="all">All departments</option>
+            {["Electrical", "Plumbing", "IT", "Furniture", "Other"].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
         {shown.length === 0 && <p>No reports to show.</p>}
 
         <ul className="space-y-3">
@@ -130,6 +141,7 @@ export default function Home() {
               <div>
                 <strong>{r.location}</strong>
                 <p>{r.problem}</p>
+                <p className="text-sm text-gray-600">Assigned to: {r.category} inbox</p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button onClick={() => meToo(r.id)}
