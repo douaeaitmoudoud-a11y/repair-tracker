@@ -8,7 +8,9 @@ A student prototype for reporting broken things on campus and following their st
 - Report a problem with its location
 - See all reports, newest first
 - Staff can mark a report new, in progress or fixed (passcode checked on the server)
-
+- "Me too" count showing how many people are affected
+- Filter reports by status
+- Room links and QR codes that open the app with the location filled in
 ## Built with
 Next.js, React, TypeScript, Tailwind CSS, Neon (Postgres), Vercel
 
